@@ -62,7 +62,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 </nav>
 <div id="todayPage">
 <section>
-<h2>Seu progresso</h2><div id="count">0 de 8 tarefas com foto</div><div class="progress"><div id="bar"></div></div>
+<h2>Seu progresso</h2><div id="count">0 de 8 tarefas com foto</div><div id="percent" style="font-size:25px;font-weight:800;color:#173f35;margin-top:6px">0% concluído</div><div class="progress"><div id="bar"></div></div>
 <div id="status" class="status bad">🔒 Ainda faltam registros.</div>
 <button id="reset" type="button">Reiniciar rotina de hoje</button>
 </section>
@@ -180,7 +180,9 @@ function checkNewDay(){
 function update(){
  const done=tasks.filter(t=>t.dataset.done==='1').length;
  document.getElementById('count').textContent=`${done} de ${tasks.length} tarefas com foto`;
- document.getElementById('bar').style.width=(done/tasks.length*100)+'%';
+ const percent=Math.round(done/tasks.length*100);
+ document.getElementById('percent').textContent=`${percent}% concluído`;
+ document.getElementById('bar').style.width=percent+'%';
  const s=document.getElementById('status');
  if(done===tasks.length){s.textContent='✅ Todos os registros foram adicionados! Mostre as fotos ao responsável para liberar.';s.className='status good'}
  else{s.textContent=`🔒 Faltam ${tasks.length-done} registros para concluir.`;s.className='status bad'}
@@ -253,7 +255,9 @@ document.getElementById('shareRoutine').addEventListener('click',async()=>{
    alert('Este navegador não permite enviar várias fotos juntas. Abra o aplicativo pelo Chrome atualizado no Android.');
    return;
   }
-  await navigator.share({files,title:'Rotina do dia',text:`Fotos da rotina de hoje (${todayKey()})`});
+  const completed=tasks.filter(t=>t.dataset.done==='1').length;
+  const percent=Math.round(completed/tasks.length*100);
+  await navigator.share({files,title:'Rotina do dia',text:`📋 Progresso da rotina — ${todayKey()}\n📊 ${percent}% concluído\n✅ ${completed} de ${tasks.length} tarefas concluídas\n📸 ${files.length} fotos anexadas.`});
  }catch(err){
   if(err.name!=='AbortError')alert('Não foi possível abrir o compartilhamento. Tente novamente pelo Chrome.');
  }
