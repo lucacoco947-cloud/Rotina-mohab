@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173f35">
+<title>Rotina do Mohab</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#17231f;background:#f2f5f2}
+*{box-sizing:border-box}body{margin:0;padding:18px;max-width:680px;margin:auto}
+header{background:#173f35;color:white;padding:22px;border-radius:20px}
+h1{margin:0 0 5px;font-size:25px}header p{margin:0;color:#d6e8df}
+.notice{margin:14px 0;padding:13px;border-radius:14px;background:#fff3d7;color:#634500;font-size:14px}
+.progress{height:10px;background:#dce5df;border-radius:20px;overflow:hidden;margin:10px 0}
+#bar{height:100%;width:0;background:#23865f;transition:width .2s}
+section{background:white;border-radius:16px;padding:16px;margin:13px 0;box-shadow:0 2px 10px #173f3510}
+h2{font-size:17px;margin:0 0 12px}.task{border-top:1px solid #edf0ed;padding:12px 0}
+.task:first-of-type{border-top:0}.tasktop{display:flex;gap:10px;align-items:center}
+.tasktop strong{flex:1;font-size:15px}.tasktop small{color:#68756e}
+input[type=file]{display:none}.photo{display:inline-block;margin:9px 0 0 30px;background:#e8f2ec;color:#18563d;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:650;cursor:pointer}
+.preview{display:none;margin:8px 0 0 30px;max-width:130px;max-height:100px;border-radius:9px;object-fit:cover}
+button{border:0;border-radius:12px;padding:12px 15px;font-weight:700;background:#173f35;color:white;font-size:15px;cursor:pointer}
+button:disabled{background:#aab6af;cursor:not-allowed}
+.status{font-weight:700;margin:12px 0}.good{color:#16734c}.bad{color:#9a5c00}
+footer{color:#66736c;font-size:12px;text-align:center;padding:12px}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#173f35">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</head>
+<body>
+<header><h1>🌿 Rotina diária do Mohab</h1><p>Conclua as tarefas e registre uma foto de cada uma.</p></header>
+<div class="notice"><b>Importante:</b> este checklist registra as fotos no aparelho, mas uma página não consegue bloquear Instagram ou YouTube. Veja as instruções abaixo para ativar o bloqueio do Android.</div>
+<section>
+<h2>Seu progresso</h2><div id="count">0 de 10 tarefas com foto</div><div class="progress"><div id="bar"></div></div>
+<div id="status" class="status bad">🔒 Ainda faltam registros.</div>
+<button id="reset" type="button">Reiniciar rotina de hoje</button>
+</section>
+<section>
+<h2>🌅 7h30 — Acordar</h2>
+<div class="task" data-id="dentes"><div class="tasktop"><strong>Escovar os dentes</strong><small>7h30</small></div><label class="photo">📷 Tirar / escolher foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+</section>
+<section>
+<h2>☕ 8h — Café da manhã</h2>
+<p style="margin:0;color:#68756e;font-size:14px">Horário reservado para o café da manhã.</p>
+</section>
+<section>
+<h2>🏋️ 8h30 — Academia</h2>
+<p style="margin:0;color:#68756e;font-size:14px">Horário reservado para a academia.</p>
+</section>
+<section>
+<h2>📖 9h30 — Leitura</h2>
+<div class="task" data-id="biblia"><div class="tasktop"><strong>Ler no mínimo 1 capítulo da Bíblia</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+<div class="task" data-id="livro"><div class="tasktop"><strong>Ler o livro determinado</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+</section>
+<section>
+<h2>🧹 10h — Tarefas domésticas</h2>
+<div class="task" data-id="louca"><div class="tasktop"><strong>Lavar a louça</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+<div class="task" data-id="pia"><div class="tasktop"><strong>Deixar pia e fogão limpos</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+<div class="task" data-id="lixo"><div class="tasktop"><strong>Levar os lixos</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+<div class="task" data-id="roupas"><div class="tasktop"><strong>Dobrar e guardar as roupas</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+<div class="task" data-id="casa"><div class="tasktop"><strong>Organizar a casa e guardar as coisas</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
+</section>
+<section>
+<h2>🍛 11h — Almoço</h2><p style="margin:0;color:#68756e;font-size:14px">Depois de concluir e registrar as tarefas, confira com o responsável.</p>
+</section>
+<section>
+<h2>🔐 Bloquear Instagram e YouTube no Samsung</h2>
+<ol style="padding-left:20px;line-height:1.55;font-size:14px">
+<li>Abra <b>Configurações</b> no celular.</li>
+<li>Entre em <b>Modos e Rotinas</b> (ou procure por “Bem-estar digital”).</li>
+<li>Configure um modo chamado <b>Rotina da manhã</b>, com horário até 11h.</li>
+<li>Em <b>Restringir uso de apps</b> / <b>Limites de aplicativos</b>, selecione Instagram e YouTube, se essa opção aparecer no seu aparelho.</li>
+<li>Peça a um responsável para definir a senha/controle do bloqueio, se disponível, para não poder desativá-lo sozinho.</li>
+</ol>
+<p style="font-size:13px;color:#68756e">Os nomes e opções variam conforme a versão do Android. O bloqueio do sistema é separado deste checklist.</p>
+</section>
+<section><h2>📲 Colocar na tela inicial</h2><ol style="padding-left:20px;line-height:1.55;font-size:14px"><li>Abra este arquivo no Chrome.</li><li>Toque nos três pontinhos (⋮).</li><li>Escolha <b>Adicionar à tela inicial</b>, se aparecer.</li><li>Confirme e use o ícone criado na tela inicial.</li></ol><p style="font-size:13px;color:#68756e">Se a opção não aparecer para um arquivo HTML local, o Android pode não permitir criar esse atalho diretamente. Nesse caso, abra pelo navegador.</p></section>
+<footer>As fotos ficam nesta página enquanto ela estiver aberta. Para manter o bloqueio dos apps, use também os controles do Android.</footer>
+<script>
+const tasks=[...document.querySelectorAll('.task')];
+function update(){
+ let done=tasks.filter(t=>t.dataset.done==='1').length;
+ document.getElementById('count').textContent=`${done} de ${tasks.length} tarefas com foto`;
+ document.getElementById('bar').style.width=(done/tasks.length*100)+'%';
+ const s=document.getElementById('status');
+ if(done===tasks.length){s.textContent='✅ Todos os registros foram adicionados! Mostre as fotos ao responsável para liberar.';s.className='status good'}
+ else{s.textContent=`🔒 Faltam ${tasks.length-done} registros para concluir.`;s.className='status bad'}
+}
+tasks.forEach(task=>{
+ const input=task.querySelector('input');
+ const img=task.querySelector('img');
+ input.addEventListener('change',()=>{
+  const file=input.files&&input.files[0]; if(!file)return;
+  if(img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  img.dataset.url=URL.createObjectURL(file);img.src=img.dataset.url;img.style.display='block';
+  task.dataset.done='1';task.querySelector('.cancel-photo').style.display='inline-block';update();
+ });
+ task.querySelector('.cancel-photo').addEventListener('click',()=>{
+  input.value='';
+  if(img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  img.removeAttribute('src');delete img.dataset.url;img.style.display='none';
+  task.dataset.done='0';task.querySelector('.cancel-photo').style.display='none';update();
+ });
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ if(!confirm('Reiniciar os registros de hoje?'))return;
+ tasks.forEach(t=>{t.dataset.done='0';const i=t.querySelector('input'),im=t.querySelector('img');i.value='';if(im.dataset.url)URL.revokeObjectURL(im.dataset.url);im.removeAttribute('src');delete im.dataset.url;im.style.display='none';t.querySelector('.cancel-photo').style.display='none'});update();
+});
+update();
+</script>
+</body></html>

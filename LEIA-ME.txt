@@ -1,0 +1,8 @@
+ROTINA DIÁRIA DO MOHAB — PACOTE INSTALÁVEL (PWA)
+
+Para instalar no Android, publique TODOS estes arquivos juntos em um endereço HTTPS.
+Depois abra o endereço no Chrome do Android > menu ⋮ > "Instalar app" ou "Adicionar à tela inicial".
+
+Abrir index.html como arquivo local não instala o PWA.
+Este pacote não bloqueia Instagram ou YouTube: isso depende de configuração separada no Android/MacroDroid.
+As fotos selecionadas ficam na página enquanto ela estiver aberta; não são enviadas a um servidor.
