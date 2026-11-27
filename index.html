@@ -91,6 +91,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <div class="task" data-id="roupas"><div class="tasktop"><strong>Dobrar e guardar as roupas</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
 <div class="task" data-id="casa"><div class="tasktop"><strong>Organizar a casa e guardar as coisas</strong></div><label class="photo">📷 Registrar foto<input type="file" accept="image/*" capture="environment"></label><img class="preview" alt="Foto da tarefa"><button class="cancel-photo" type="button" style="display:none;margin:8px 0 0 30px;background:#8b3434;padding:8px 12px;font-size:13px">Cancelar foto</button></div>
 </section>
+<section id="shareSection">
+<h2>📤 Compartilhar com a mãe</h2>
+<p style="margin:0 0 12px;color:#68756e;font-size:14px">As fotos das tarefas ficam guardadas neste aparelho durante o dia. Quando terminar, envie todas juntas pelo WhatsApp.</p>
+<button id="shareRoutine" type="button" style="width:100%">📸 Compartilhar todas as fotos</button>
+<p id="shareHint" class="hint" style="margin:10px 0 0">0 fotos prontas para compartilhar.</p>
+</section>
 <section>
 <h2>🍛 11h — Almoço</h2><p style="margin:0;color:#68756e;font-size:14px">Depois de concluir e registrar as tarefas, confira com o responsável.</p>
 </section>
@@ -128,7 +134,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <p style="font-size:13px;color:#68756e">Os nomes e opções variam conforme a versão do Android. O bloqueio do sistema é separado deste checklist.</p>
 </section>
 <section><h2>📲 Colocar na tela inicial</h2><ol style="padding-left:20px;line-height:1.55;font-size:14px"><li>Abra este arquivo no Chrome.</li><li>Toque nos três pontinhos (⋮).</li><li>Escolha <b>Adicionar à tela inicial</b>, se aparecer.</li><li>Confirme e use o ícone criado na tela inicial.</li></ol><p style="font-size:13px;color:#68756e">Se a opção não aparecer para um arquivo HTML local, o Android pode não permitir criar esse atalho diretamente. Nesse caso, abra pelo navegador.</p></section>
-<footer>O histórico de tarefas fica salvo neste aparelho. As imagens não são guardadas no histórico. A rotina vira o dia automaticamente quando o app é aberto após a meia-noite. Para bloquear outros apps, use também os controles do Android.</footer>
+<footer>O histórico de tarefas fica salvo neste aparelho. As fotos do dia ficam guardadas neste aparelho para compartilhamento; o histórico mensal guarda apenas a conclusão das tarefas. A rotina vira o dia automaticamente quando o app é aberto após a meia-noite. Para bloquear outros apps, use também os controles do Android.</footer>
 <script>
 
 const tasks=[...document.querySelectorAll('.task')];
@@ -192,24 +198,106 @@ function update(){
  else{s.textContent=`🔒 Faltam ${tasks.length-done} registros para concluir.`;s.className='status bad'}
  archiveToday();
 }
+
+// Fotos do dia ficam no IndexedDB (não no histórico mensal).
+const PHOTO_DB='rotinaMohabFotosV1', PHOTO_STORE='fotosRotina';
+function openPhotoDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(PHOTO_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(PHOTO_STORE))req.result.createObjectStore(PHOTO_STORE)};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function photoRequest(mode,key,value){
+ const db=await openPhotoDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(PHOTO_STORE,mode),store=tx.objectStore(PHOTO_STORE);
+  const req=mode==='readonly'?store.get(key):mode==='readwrite'?(value===undefined?store.delete(key):store.put(value,key)):null;
+  if(!req){db.close();reject(new Error('Operação inválida'));return}
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error)};
+ });
+}
+const photoKey=(day,id)=>day+'_'+id;
+const putPhoto=(key,blob)=>photoRequest('readwrite',key,blob);
+const getPhoto=key=>photoRequest('readonly',key);
+const deletePhoto=key=>photoRequest('readwrite',key);
+async function compressPhoto(file){
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Falha ao comprimir')), 'image/jpeg',0.78));
+}
+async function restoreTodayPhotos(){
+ for(const task of tasks){
+  const blob=await getPhoto(photoKey(todayKey(),task.dataset.id));
+  if(blob){
+   const img=task.querySelector('img');
+   if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
+   img.dataset.url=URL.createObjectURL(blob);img.src=img.dataset.url;img.style.display='block';
+   task.dataset.done='1';task.querySelector('.cancel-photo').style.display='inline-block';
+  }
+ }
+ update();updateShareHint();
+}
+async function updateShareHint(){
+ const ready=await Promise.all(tasks.map(t=>getPhoto(photoKey(todayKey(),t.dataset.id))));
+ const count=ready.filter(Boolean).length;
+ const hint=document.getElementById('shareHint');
+ if(hint)hint.textContent=`${count} de ${tasks.length} fotos prontas para compartilhar.`;
+ const btn=document.getElementById('shareRoutine');
+ if(btn)btn.disabled=count===0;
+}
+document.getElementById('shareRoutine').addEventListener('click',async()=>{
+ try{
+  const files=[];
+  for(const task of tasks){
+   const blob=await getPhoto(photoKey(todayKey(),task.dataset.id));
+   if(blob){
+    const safeName=task.dataset.id.replace(/[^a-z0-9_-]/gi,'_');
+    files.push(new File([blob],`${safeName}.jpg`,{type:'image/jpeg'}));
+   }
+  }
+  if(!files.length){alert('Primeiro registre pelo menos uma foto da rotina.');return}
+  if(!navigator.share||!navigator.canShare||!navigator.canShare({files})){
+   alert('Este navegador não permite enviar várias fotos juntas. Abra o aplicativo pelo Chrome atualizado no Android.');
+   return;
+  }
+  await navigator.share({files,title:'Rotina do dia',text:`Fotos da rotina de hoje (${todayKey()})`});
+ }catch(err){
+  if(err.name!=='AbortError')alert('Não foi possível abrir o compartilhamento. Tente novamente pelo Chrome.');
+ }
+});
+
 tasks.forEach(task=>{
  const input=task.querySelector('input'), img=task.querySelector('img');
- input.addEventListener('change',()=>{
+ input.addEventListener('change',async()=>{
   const file=input.files&&input.files[0]; if(!file)return;
-  if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
-  img.dataset.url=URL.createObjectURL(file);img.src=img.dataset.url;img.style.display='block';
-  task.dataset.done='1';task.querySelector('.cancel-photo').style.display='inline-block';update();
+  try{
+   const saved=await compressPhoto(file);
+   await putPhoto(photoKey(todayKey(),task.dataset.id),saved);
+   if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
+   img.dataset.url=URL.createObjectURL(saved);img.src=img.dataset.url;img.style.display='block';
+   task.dataset.done='1';task.querySelector('.cancel-photo').style.display='inline-block';update();updateShareHint();
+  }catch(err){
+   alert('Não consegui guardar esta foto. Tente escolher uma imagem menor ou liberar espaço no aparelho.');
+   input.value='';
+  }
  });
- task.querySelector('.cancel-photo').addEventListener('click',()=>{
+ task.querySelector('.cancel-photo').addEventListener('click',async()=>{
   input.value='';
+  await deletePhoto(photoKey(todayKey(),task.dataset.id));
   if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
   img.removeAttribute('src');delete img.dataset.url;img.style.display='none';
-  task.dataset.done='0';task.querySelector('.cancel-photo').style.display='none';update();
+  task.dataset.done='0';task.querySelector('.cancel-photo').style.display='none';update();updateShareHint();
  });
 });
 document.getElementById('reset').addEventListener('click',()=>{
  if(!confirm('Reiniciar os registros de hoje? O histórico dos dias anteriores será mantido.'))return;
- resetVisuals();update();
+ resetVisuals();
+ Promise.all(tasks.map(t=>deletePhoto(photoKey(todayKey(),t.dataset.id)))).then(()=>{update();updateShareHint()});
 });
 function showPage(which){
  const today=which==='today';
@@ -263,6 +351,7 @@ document.getElementById('nextMonth').addEventListener('click',()=>{activeMonth=n
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});
 window.addEventListener('focus',checkNewDay);
 checkNewDay();
+restoreTodayPhotos().catch(()=>updateShareHint());
 update();
 </script>
 </body></html>
