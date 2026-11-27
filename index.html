@@ -23,7 +23,26 @@ button{border:0;border-radius:12px;padding:12px 15px;font-weight:700;background:
 button:disabled{background:#aab6af;cursor:not-allowed}
 .status{font-weight:700;margin:12px 0}.good{color:#16734c}.bad{color:#9a5c00}
 footer{color:#66736c;font-size:12px;text-align:center;padding:12px}
-</style>
+
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs .tab{flex:1;background:#dfe9e2;color:#173f35;padding:11px 8px;font-size:13px}
+.tabs .tab.active{background:#173f35;color:#fff}
+.month-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.month-head button{min-width:42px;padding:8px 12px;font-size:22px}
+.hint,.legend{font-size:13px;color:#68756e}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.calendar .weekday{text-align:center;font-size:11px;color:#68756e;font-weight:700;padding:5px 0}
+.calendar .day{background:#f0f4f1;color:#17231f;border-radius:10px;padding:10px 2px;min-height:48px;font-size:13px}
+.calendar .day.empty{background:transparent}
+.calendar .day.selected{outline:2px solid #173f35}
+.calendar .day.full{background:#d7f0df;color:#145b35}
+.calendar .day.partial{background:#fff0c9;color:#765000}
+.calendar .day.today{box-shadow:inset 0 0 0 1px #173f35}
+.legend{margin-top:12px}
+.detail-row{padding:8px 0;border-top:1px solid #edf0ed;font-size:14px}
+.detail-row:first-of-type{border-top:0}
+@media(max-width:380px){.tabs .tab{font-size:12px;padding:10px 5px}.calendar{gap:4px}.calendar .day{min-height:43px}}
+\n</style>
 
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#173f35">
@@ -36,9 +55,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 </head>
 <body>
 <header><h1>🌿 Rotina diária do Mohab</h1><p>Conclua as tarefas e registre uma foto de cada uma.</p></header>
-<div class="notice"><b>Importante:</b> este checklist registra as fotos no aparelho, mas uma página não consegue bloquear Instagram ou YouTube. Veja as instruções abaixo para ativar o bloqueio do Android.</div>
+
+<nav class="tabs" aria-label="Navegação principal">
+  <button type="button" class="tab active" id="tabToday">📋 Rotina de hoje</button>
+  <button type="button" class="tab" id="tabHistory">📅 Acompanhamento mensal</button>
+</nav>
+<div id="todayPage">\n<div class="notice"><b>Importante:</b> este checklist registra as fotos no aparelho, mas uma página não consegue bloquear Instagram ou YouTube. Veja as instruções abaixo para ativar o bloqueio do Android.</div>
 <section>
-<h2>Seu progresso</h2><div id="count">0 de 10 tarefas com foto</div><div class="progress"><div id="bar"></div></div>
+<h2>Seu progresso</h2><div id="count">0 de 8 tarefas com foto</div><div class="progress"><div id="bar"></div></div>
 <div id="status" class="status bad">🔒 Ainda faltam registros.</div>
 <button id="reset" type="button">Reiniciar rotina de hoje</button>
 </section>
@@ -70,6 +94,28 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <section>
 <h2>🍛 11h — Almoço</h2><p style="margin:0;color:#68756e;font-size:14px">Depois de concluir e registrar as tarefas, confira com o responsável.</p>
 </section>
+
+</div>
+<div id="historyPage" style="display:none">
+<section>
+  <div class="month-head">
+    <button type="button" id="prevMonth" aria-label="Mês anterior">‹</button>
+    <h2 id="monthTitle" style="margin:0">Mês</h2>
+    <button type="button" id="nextMonth" aria-label="Próximo mês">›</button>
+  </div>
+  <p class="hint">Toque em um dia para ver quais tarefas foram registradas.</p>
+  <div class="calendar" id="calendar"></div>
+  <div class="legend">🟢 Dia com todas as tarefas · 🟡 Dia parcial · ⚪ Sem registros</div>
+</section>
+<section id="dayDetails">
+  <h2>Resumo do dia</h2>
+  <p>Escolha uma data no calendário.</p>
+</section>
+<section>
+  <h2>📊 Resumo do mês</h2>
+  <div id="monthSummary">Ainda não há registros neste mês.</div>
+</section>
+</div>
 <section>
 <h2>🔐 Bloquear Instagram e YouTube no Samsung</h2>
 <ol style="padding-left:20px;line-height:1.55;font-size:14px">
@@ -82,37 +128,141 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <p style="font-size:13px;color:#68756e">Os nomes e opções variam conforme a versão do Android. O bloqueio do sistema é separado deste checklist.</p>
 </section>
 <section><h2>📲 Colocar na tela inicial</h2><ol style="padding-left:20px;line-height:1.55;font-size:14px"><li>Abra este arquivo no Chrome.</li><li>Toque nos três pontinhos (⋮).</li><li>Escolha <b>Adicionar à tela inicial</b>, se aparecer.</li><li>Confirme e use o ícone criado na tela inicial.</li></ol><p style="font-size:13px;color:#68756e">Se a opção não aparecer para um arquivo HTML local, o Android pode não permitir criar esse atalho diretamente. Nesse caso, abra pelo navegador.</p></section>
-<footer>As fotos ficam nesta página enquanto ela estiver aberta. Para manter o bloqueio dos apps, use também os controles do Android.</footer>
+<footer>O histórico de tarefas fica salvo neste aparelho. As imagens não são guardadas no histórico. A rotina vira o dia automaticamente quando o app é aberto após a meia-noite. Para bloquear outros apps, use também os controles do Android.</footer>
 <script>
+
 const tasks=[...document.querySelectorAll('.task')];
+const STORE='rotinaMohabHistoricoV2';
+const DAY='rotinaMohabDiaAtualV2';
+const taskNames=tasks.map(t=>t.querySelector('strong').textContent.trim());
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey=()=>dateKey(new Date());
+let activeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let selectedDay=todayKey();
+function loadHistory(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}}
+function saveHistory(h){localStorage.setItem(STORE,JSON.stringify(h))}
+function currentDone(){return tasks.map(t=>t.dataset.done==='1')}
+function archiveToday(){
+ const h=loadHistory(), done=currentDone();
+ if(done.some(Boolean)){
+   h[todayKey()]={done, total:tasks.length, updated:new Date().toISOString()};
+   saveHistory(h);
+ } else {
+   delete h[todayKey()];
+   saveHistory(h);
+ }
+}
+function resetVisuals(){
+ tasks.forEach(t=>{
+   t.dataset.done='0';
+   const i=t.querySelector('input'), im=t.querySelector('img');
+   i.value='';
+   if(im.dataset.url)URL.revokeObjectURL(im.dataset.url);
+   im.removeAttribute('src');delete im.dataset.url;im.style.display='none';
+   t.querySelector('.cancel-photo').style.display='none';
+ });
+}
+function checkNewDay(){
+ const stored=localStorage.getItem(DAY);
+ const now=todayKey();
+ if(stored!==now){
+   // O histórico anterior já foi salvo a cada alteração; inicia o novo dia limpo.
+   resetVisuals();
+   localStorage.setItem(DAY,now);
+ }
+ // Recupera o progresso de hoje mesmo se o navegador tiver sido fechado.
+ const record=loadHistory()[now];
+ if(record && Array.isArray(record.done)){
+   tasks.forEach((t,i)=>{
+     if(record.done[i]){
+       t.dataset.done='1';
+       t.querySelector('.cancel-photo').style.display='inline-block';
+     }
+   });
+ }
+ update();
+}
 function update(){
- let done=tasks.filter(t=>t.dataset.done==='1').length;
+ const done=tasks.filter(t=>t.dataset.done==='1').length;
  document.getElementById('count').textContent=`${done} de ${tasks.length} tarefas com foto`;
  document.getElementById('bar').style.width=(done/tasks.length*100)+'%';
  const s=document.getElementById('status');
  if(done===tasks.length){s.textContent='✅ Todos os registros foram adicionados! Mostre as fotos ao responsável para liberar.';s.className='status good'}
  else{s.textContent=`🔒 Faltam ${tasks.length-done} registros para concluir.`;s.className='status bad'}
+ archiveToday();
 }
 tasks.forEach(task=>{
- const input=task.querySelector('input');
- const img=task.querySelector('img');
+ const input=task.querySelector('input'), img=task.querySelector('img');
  input.addEventListener('change',()=>{
   const file=input.files&&input.files[0]; if(!file)return;
-  if(img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
   img.dataset.url=URL.createObjectURL(file);img.src=img.dataset.url;img.style.display='block';
   task.dataset.done='1';task.querySelector('.cancel-photo').style.display='inline-block';update();
  });
  task.querySelector('.cancel-photo').addEventListener('click',()=>{
   input.value='';
-  if(img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+  if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
   img.removeAttribute('src');delete img.dataset.url;img.style.display='none';
   task.dataset.done='0';task.querySelector('.cancel-photo').style.display='none';update();
  });
 });
 document.getElementById('reset').addEventListener('click',()=>{
- if(!confirm('Reiniciar os registros de hoje?'))return;
- tasks.forEach(t=>{t.dataset.done='0';const i=t.querySelector('input'),im=t.querySelector('img');i.value='';if(im.dataset.url)URL.revokeObjectURL(im.dataset.url);im.removeAttribute('src');delete im.dataset.url;im.style.display='none';t.querySelector('.cancel-photo').style.display='none'});update();
+ if(!confirm('Reiniciar os registros de hoje? O histórico dos dias anteriores será mantido.'))return;
+ resetVisuals();update();
 });
+function showPage(which){
+ const today=which==='today';
+ document.getElementById('todayPage').style.display=today?'block':'none';
+ document.getElementById('historyPage').style.display=today?'none':'block';
+ document.getElementById('tabToday').classList.toggle('active',today);
+ document.getElementById('tabHistory').classList.toggle('active',!today);
+ if(!today)renderCalendar();
+}
+document.getElementById('tabToday').addEventListener('click',()=>showPage('today'));
+document.getElementById('tabHistory').addEventListener('click',()=>showPage('history'));
+const monthNames=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function renderCalendar(){
+ const y=activeMonth.getFullYear(),m=activeMonth.getMonth(),h=loadHistory();
+ document.getElementById('monthTitle').textContent=monthNames[m][0].toUpperCase()+monthNames[m].slice(1)+' '+y;
+ const cal=document.getElementById('calendar');
+ cal.innerHTML='';
+ ['D','S','T','Q','Q','S','S'].forEach(w=>{const el=document.createElement('div');el.className='weekday';el.textContent=w;cal.appendChild(el)});
+ const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ for(let i=0;i<first;i++){const e=document.createElement('div');e.className='day empty';cal.appendChild(e)}
+ for(let d=1;d<=days;d++){
+  const key=`${y}-${pad(m+1)}-${pad(d)}`,record=h[key],el=document.createElement('button');
+  el.type='button';el.className='day';
+  if(record){const n=(record.done||[]).filter(Boolean).length;if(n>=tasks.length)el.classList.add('full');else if(n>0)el.classList.add('partial')}
+  if(key===todayKey())el.classList.add('today');
+  if(key===selectedDay)el.classList.add('selected');
+  el.textContent=d;
+  el.addEventListener('click',()=>{selectedDay=key;renderCalendar();renderDay(key)});
+  cal.appendChild(el);
+ }
+ const monthRecords=Object.keys(h).filter(k=>k.startsWith(`${y}-${pad(m+1)}-`));
+ const complete=monthRecords.filter(k=>(h[k].done||[]).filter(Boolean).length>=tasks.length).length;
+ const partial=monthRecords.length-complete;
+ document.getElementById('monthSummary').innerHTML=`<b>${monthRecords.length}</b> dias com registros<br><b>${complete}</b> dias com todas as tarefas<br><b>${partial}</b> dias parciais`;
+ renderDay(selectedDay.startsWith(`${y}-${pad(m+1)}-`)?selectedDay:dateKey(new Date(y,m,1)));
+}
+function renderDay(key){
+ const h=loadHistory(),rec=h[key],box=document.getElementById('dayDetails');
+ const [y,m,d]=key.split('-').map(Number);
+ const date=new Date(y,m-1,d);
+ const heading=`${pad(d)}/${pad(m)}/${y}`;
+ if(!rec){box.innerHTML=`<h2>Resumo de ${heading}</h2><p>Nenhuma tarefa registrada nesta data.</p>`;return}
+ const done=rec.done||[];
+ let content=`<h2>Resumo de ${heading}</h2><p><b>${done.filter(Boolean).length} de ${tasks.length}</b> tarefas registradas</p>`;
+ taskNames.forEach((name,i)=>{content+=`<div class="detail-row">${done[i]?'✅':'▫️'} ${escapeHtml(name)}</div>`});
+ box.innerHTML=content;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('prevMonth').addEventListener('click',()=>{activeMonth=new Date(activeMonth.getFullYear(),activeMonth.getMonth()-1,1);renderCalendar()});
+document.getElementById('nextMonth').addEventListener('click',()=>{activeMonth=new Date(activeMonth.getFullYear(),activeMonth.getMonth()+1,1);renderCalendar()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});
+window.addEventListener('focus',checkNewDay);
+checkNewDay();
 update();
 </script>
 </body></html>
