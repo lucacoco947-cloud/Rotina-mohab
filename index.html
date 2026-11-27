@@ -60,7 +60,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   <button type="button" class="tab active" id="tabToday">📋 Rotina de hoje</button>
   <button type="button" class="tab" id="tabHistory">📅 Acompanhamento mensal</button>
 </nav>
-<div id="todayPage">\n<div class="notice"><b>Importante:</b> este checklist registra as fotos no aparelho, mas uma página não consegue bloquear Instagram ou YouTube. Veja as instruções abaixo para ativar o bloqueio do Android.</div>
+<div id="todayPage">
 <section>
 <h2>Seu progresso</h2><div id="count">0 de 8 tarefas com foto</div><div class="progress"><div id="bar"></div></div>
 <div id="status" class="status bad">🔒 Ainda faltam registros.</div>
@@ -122,19 +122,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   <div id="monthSummary">Ainda não há registros neste mês.</div>
 </section>
 </div>
-<section>
-<h2>🔐 Bloquear Instagram e YouTube no Samsung</h2>
-<ol style="padding-left:20px;line-height:1.55;font-size:14px">
-<li>Abra <b>Configurações</b> no celular.</li>
-<li>Entre em <b>Modos e Rotinas</b> (ou procure por “Bem-estar digital”).</li>
-<li>Configure um modo chamado <b>Rotina da manhã</b>, com horário até 11h.</li>
-<li>Em <b>Restringir uso de apps</b> / <b>Limites de aplicativos</b>, selecione Instagram e YouTube, se essa opção aparecer no seu aparelho.</li>
-<li>Peça a um responsável para definir a senha/controle do bloqueio, se disponível, para não poder desativá-lo sozinho.</li>
-</ol>
-<p style="font-size:13px;color:#68756e">Os nomes e opções variam conforme a versão do Android. O bloqueio do sistema é separado deste checklist.</p>
-</section>
-<section><h2>📲 Colocar na tela inicial</h2><ol style="padding-left:20px;line-height:1.55;font-size:14px"><li>Abra este arquivo no Chrome.</li><li>Toque nos três pontinhos (⋮).</li><li>Escolha <b>Adicionar à tela inicial</b>, se aparecer.</li><li>Confirme e use o ícone criado na tela inicial.</li></ol><p style="font-size:13px;color:#68756e">Se a opção não aparecer para um arquivo HTML local, o Android pode não permitir criar esse atalho diretamente. Nesse caso, abra pelo navegador.</p></section>
-<footer>O histórico de tarefas fica salvo neste aparelho. As fotos do dia ficam guardadas neste aparelho para compartilhamento; o histórico mensal guarda apenas a conclusão das tarefas. A rotina vira o dia automaticamente quando o app é aberto após a meia-noite. Para bloquear outros apps, use também os controles do Android.</footer>
+<footer>O histórico de tarefas fica salvo neste aparelho. As fotos do dia ficam guardadas neste aparelho para compartilhamento; o histórico mensal guarda apenas a conclusão das tarefas. A rotina vira o dia automaticamente quando o app é aberto após a meia-noite.</footer>
 <script>
 
 const tasks=[...document.querySelectorAll('.task')];
